@@ -112,7 +112,23 @@ def generate_launch_description():
     )
 
     # TODO: Navigation Layer
-
+    nav2_bringup = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource([
+            PathJoinSubstitution([
+                FindPackageShare('turtlebot4_navigation'),
+                'launch',
+                'nav2.launch.py',
+            ])
+        ]),
+        launch_arguments={
+            'use_sim_time': 'true',
+	    'params_file': PathJoinSubstitution([
+                FindPackageShare('warehouse_inventory_robot'),
+                'config',
+                'nav2.yaml',
+            ]),
+        }.items(),
+    )
     # TODO: AMCL. For A grade only. The other grades get map -> odom from the static publisher
     # above, which is exact. Remember to launch amcl only for A grade.
 
@@ -133,23 +149,46 @@ def generate_launch_description():
     #
     #     ros2 lifecycle get /map_server
     #     ros2 lifecycle set /map_server activate
+    # Map server + lifecycle manager so /map renders in RViz.
+    map_server = Node(
+        package='nav2_map_server',
+        executable='map_server',
+        name='map_server',
+        output='screen',
+        parameters=[{
+            'yaml_filename': os.path.join(pkg_share, 'maps', 'warehouse.yaml'),
+            'use_sim_time': True,
+        }],
+    )
+
+    lifecycle_manager_map = Node(
+        package='nav2_lifecycle_manager',
+        executable='lifecycle_manager',
+        name='lifecycle_manager_map',
+        output='screen',
+        parameters=[{
+            'use_sim_time': True,
+            'autostart': True,
+            'node_names': ['map_server'],
+        }],
+    )
 
     return LaunchDescription([
-        grade_arg, x_pose_arg, y_pose_arg, headless_arg,
-
+        grade_arg,
+        x_pose_arg,
+        y_pose_arg,
+        headless_arg,
         simulation_launch,
-
-        relocate_robot,
-
-        # Start watching for the simulation to come up.
         wait_for_sim,
-
         RegisterEventHandler(
             event_handler=OnProcessExit(
                 target_action=wait_for_sim,
                 on_exit=[
                     arm_traj_spawner,
                     static_map_to_odom,
+                    map_server,
+                    lifecycle_manager_map,
+                    nav2_bringup,
                 ],
             )
         ),
