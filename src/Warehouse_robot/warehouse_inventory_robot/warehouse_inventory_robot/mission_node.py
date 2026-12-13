@@ -58,11 +58,11 @@ DROP_BOX_BY_GRADE = {
 # Arm Joint Configurations [arm_joint1..6] in radians
 
 SAFE_ARM_POSE  = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-SAFE_ARM_POSE_2  = [0.0, 0.0, 0.0, 0.0, -math.pi/2, 0.0]
-PRE_PICK_ARM_POSE  = [0.042, 0.790, 1.310, -0.145, 0.610, 0.085]
-PICK_ARM_POSE      = [0.038, 1.215, 1.495, -0.145, 0.345, 0.085]
-PRE_PLACE_ARM_POSE = [0.055, 0.920, 1.530, -0.150, 0.365, 0.090]
-PLACE_ARM_POSE     = [0.048, 1.340, 1.740, -0.150, 0.140, 0.090]
+SAFE_ARM_POSE_2 = [0.0, 0.0, 0.0, 0.0, -math.pi, 0.0]
+PRE_PICK_ARM_POSE  = [0.04, 0.80, 1.3, -0.15, 0.60, 0.080]
+PICK_ARM_POSE      = [0.035, 1.2, 1.5, -0.15, 0.35, 0.080]
+PRE_PLACE_ARM_POSE = [0.055, 0.90, 1.50, -0.150, 0.36, 0.090]
+PLACE_ARM_POSE     = [0.048, 1.30, 1.70, -0.150, 0.140, 0.090]
 
 def load_shelf(name: str) -> PoseStamped:
     for shelf in load_shelves():
