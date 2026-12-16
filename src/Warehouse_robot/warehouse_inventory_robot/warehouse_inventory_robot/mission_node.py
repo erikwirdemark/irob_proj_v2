@@ -191,16 +191,6 @@ class MissionNode(Node):
 
         self.get_logger().info('Undock succeeded.')
 
-        # Wait until the base finishes its 180-degree rotation (angular vel settles to zero)
-        start_wait = time.time()
-        # Give it a 3-second grace period to start the turn
-        time.sleep(3.0)
-        while time.time() - start_wait < 30.0:
-            rclpy.spin_once(self, timeout_sec=0.2)
-            time.sleep(0.5)
-
-        self.get_logger().info('Robot undocked successfully. (with a little nap)')
-
         return True
 
     def go_to_pose(self, pose_stamped):
@@ -223,9 +213,6 @@ class MissionNode(Node):
         goal_msg = NavigateToPose.Goal()
         goal_msg.pose = pose_stamped
 
-
-        # Every wait below is bounded, so a misbehaving controller will show an
-        # error instead of an indefinite hang with no output.
 
         send_goal_future = self._nav_client.send_goal_async(goal_msg)
         rclpy.spin_until_future_complete(self, send_goal_future, timeout_sec=15.0)
@@ -328,7 +315,7 @@ class MissionNode(Node):
         rclpy.spin_once(self, timeout_sec=2.0)
 
         # Ensure gripper starts in a known-detached state
-        time.sleep(1.0)  # allow ROS->bridge->gz discovery to complete across all hops
+        time.sleep(1.0) 
         self._detach_pub.publish(Empty())
         time.sleep(1.0)
         self._detach_pub.publish(Empty()) # do twice since that is what it said in relocate_robot.py
