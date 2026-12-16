@@ -59,11 +59,9 @@ DROP_BOX_BY_GRADE = {
 
 SAFE_ARM_POSE  = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 SAFE_ARM_POSE_2 = [0.0, 0.0, 0.0, 0.0, -math.pi, 0.0]
-PRE_PICK_ARM_POSE  = [0.04, 0.80, 1.3, -0.15, 0.60, 0.080]
 PICK_ARM_POSE      = [0.035, 1.2, 1.5, -0.15, 0.35, 0.080]
-PRE_PLACE_ARM_POSE = [0.055, 0.90, 1.50, -0.150, 0.36, 0.090]
-PLACE_ARM_POSE     = [0.048, 1.30, 1.70, -0.150, 0.140, 0.090]
-
+#PLACE_ARM_POSE     = [0.048, 1.30, 1.70, -0.150, 0.140, 0.090]
+PLACE_ARM_POSE = [-0.005, 1.30, 1.70, -0.150, 0.140, 0.090]
 def load_shelf(name: str) -> PoseStamped:
     for shelf in load_shelves():
         if shelf['name'] == name:
@@ -373,13 +371,10 @@ class MissionNode(Node):
         root.add_child(CustomBehaviorTree("Undock robot", self.undock_robot))
         root.add_child(CustomBehaviorTree("Move arm to safe pose", self.move_arm_to_joint_angles, SAFE_ARM_POSE))
         root.add_child(CustomBehaviorTree("Drive to source box", self.go_to_pose, load_shelf(self.source_box)))
-        root.add_child(CustomBehaviorTree("Move arm to pre-pick up pose", self.move_arm_to_joint_angles, PRE_PICK_ARM_POSE))
         root.add_child(CustomBehaviorTree("Move arm to pick up pose", self.move_arm_to_joint_angles, PICK_ARM_POSE))
         root.add_child(CustomBehaviorTree("Toggle vacuum", self.toggle_vacuum, True))
-        root.add_child(CustomBehaviorTree("Move arm to pre-pick up pose", self.move_arm_to_joint_angles, PRE_PICK_ARM_POSE))
         root.add_child(CustomBehaviorTree("Move arm to safe pose", self.move_arm_to_joint_angles, SAFE_ARM_POSE))
         root.add_child(CustomBehaviorTree("Go to target box", self.go_to_pose, load_shelf(self.drop_box)))
-        root.add_child(CustomBehaviorTree("Move arm to pre-drop up pose", self.move_arm_to_joint_angles, PRE_PLACE_ARM_POSE))
         root.add_child(CustomBehaviorTree("Move arm to drop pose", self.move_arm_to_joint_angles, PLACE_ARM_POSE))
         root.add_child(CustomBehaviorTree("Release vacuum", self.toggle_vacuum, False))
         return root

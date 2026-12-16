@@ -179,6 +179,7 @@ def generate_launch_description():
         y_pose_arg,
         headless_arg,
         simulation_launch,
+        relocate_robot,
         wait_for_sim,
         RegisterEventHandler(
             event_handler=OnProcessExit(
